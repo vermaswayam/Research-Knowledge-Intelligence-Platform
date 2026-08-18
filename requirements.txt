@@ -1,0 +1,31 @@
+# Phase 1 - PyTorch basics
+torch
+numpy
+scikit-learn
+
+# Phase 3 - Hugging Face BERT fine-tuning
+transformers
+datasets
+accelerate>=1.1.0
+
+# Phase 4 - Sentence embeddings + semantic search
+sentence-transformers
+
+# Phase 5 - RAG app (PDF ingest, Chroma, Groq, FastAPI, Streamlit)
+chromadb
+pypdf
+fastapi
+uvicorn
+streamlit
+groq
+python-dotenv
+python-multipart
+
+# Phase 5.5 - MCP server (expose RAG as tools for Cursor / Claude Desktop)
+mcp[cli]
+
+# Phase 8 - LangGraph agent with tools
+langgraph
+langchain-groq
+langchain-core
+duckduckgo-search

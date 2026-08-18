@@ -1,0 +1,32 @@
+[
+  {
+    "question": "What is retrieval-augmented generation?",
+    "relevant_sources": ["rag_overview.pdf"],
+    "reference_answer": "RAG combines a retriever with a large language model. The retriever finds relevant passages from a document store and inserts them into the LLM prompt as context."
+  },
+  {
+    "question": "How does RAG reduce hallucinations?",
+    "relevant_sources": ["rag_overview.pdf"],
+    "reference_answer": "RAG reduces hallucinations because the model can cite specific documents instead of relying only on training memory."
+  },
+  {
+    "question": "How do transformers process tokens without recurrence?",
+    "relevant_sources": ["transformers.pdf"],
+    "reference_answer": "Transformers replace recurrence with self-attention, allowing every token to attend to every other token in parallel."
+  },
+  {
+    "question": "Why are positional encodings needed in transformers?",
+    "relevant_sources": ["transformers.pdf"],
+    "reference_answer": "Positional encodings inject order information because attention itself is permutation-invariant."
+  },
+  {
+    "question": "How does dense vector search find similar documents?",
+    "relevant_sources": ["vector_search.pdf"],
+    "reference_answer": "Dense retrieval embeds queries and documents into the same vector space and ranks them by cosine similarity."
+  },
+  {
+    "question": "What metadata does Chroma store with embeddings?",
+    "relevant_sources": ["vector_search.pdf"],
+    "reference_answer": "Chroma persists embeddings with metadata like source file and page number for traceable citations."
+  }
+]
