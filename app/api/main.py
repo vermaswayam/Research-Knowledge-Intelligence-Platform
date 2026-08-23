@@ -19,7 +19,7 @@ from vectorstore.chroma_store import ChromaStore
 UPLOAD_DIR = APP_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
 
-app = FastAPI(title="Research RAG API")
+app = FastAPI(title="Knowledge Base Intelligence API")
 store = ChromaStore()
 
 

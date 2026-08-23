@@ -103,8 +103,12 @@ def answer_from_web_results(question, web_json):
     )
     return generate_answer(prompt)
 
-st.set_page_config(page_title="Research RAG", page_icon="📄", layout="wide")
-st.title("Research Paper Q&A")
+st.set_page_config(page_title="Knowledge Base Intelligence Dashboard", page_icon="📄", layout="wide")
+
+if "pending_uploads" not in st.session_state:
+    st.session_state.pending_uploads = {}
+
+st.title("Knowledge Base Intelligence Dashboard")
 
 st.info(
     "**How to use this app**\n\n"
@@ -144,21 +148,54 @@ def sidebar():
     st.sidebar.header("Upload documents")
     uploaded = st.sidebar.file_uploader("Choose PDF files", type=["pdf"], accept_multiple_files=True)
 
-    if uploaded and st.sidebar.button("Ingest uploaded PDFs"):
+    if uploaded:
+        st.session_state.pending_uploads = {
+            file.name: file.getvalue() for file in uploaded if file.getvalue()
+        }
+        st.sidebar.caption(f"{len(st.session_state.pending_uploads)} file(s) ready to ingest")
+
+    if st.sidebar.button("Ingest uploaded PDFs", disabled=not st.session_state.get("pending_uploads")):
+        pending = st.session_state.get("pending_uploads", {})
         store = get_store()
         if store is None:
             st.sidebar.error(f"Document store unavailable: {st.session_state.store_error}")
+        elif not pending:
+            st.sidebar.warning("No PDF data found. Select files again, then click Ingest.")
         else:
             upload_dir = APP_DIR / "uploads"
             upload_dir.mkdir(exist_ok=True)
             total = 0
+            errors = []
+            file_names = list(pending.keys())
+            progress = st.sidebar.progress(0, text="Starting ingest...")
+            status = st.sidebar.empty()
 
-            for file in uploaded:
-                save_path = upload_dir / file.name
-                save_path.write_bytes(file.getbuffer())
-                total += ingest_pdf(save_path, store=store)
+            for i, (name, data) in enumerate(pending.items()):
+                if not data.startswith(b"%PDF"):
+                    errors.append(f"{name}: not a valid PDF")
+                    continue
 
-            st.sidebar.success(f"Added {total} chunks from {len(uploaded)} file(s).")
+                save_path = upload_dir / name
+                save_path.write_bytes(data)
+
+                def report(step, message, file_index=i):
+                    overall = min((file_index + step) / len(file_names), 1.0)
+                    progress.progress(overall, text=message)
+                    status.caption(message)
+
+                try:
+                    added = ingest_pdf(save_path, store=store, on_progress=report)
+                    total += added
+                except Exception as exc:
+                    errors.append(f"{name}: {exc}")
+
+            progress.progress(1.0, text="Ingest complete")
+            if total:
+                st.sidebar.success(f"Added {total} chunks from {len(file_names)} file(s).")
+            if errors:
+                st.sidebar.error("Some files failed:\n" + "\n".join(f"- {e}" for e in errors))
+            if not total and not errors:
+                st.sidebar.warning("No chunks were added.")
 
     count = chunk_count()
     st.sidebar.metric("Chunks in store", count)

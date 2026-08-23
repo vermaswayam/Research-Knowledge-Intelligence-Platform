@@ -11,7 +11,7 @@ sys.path.insert(0, str(APP_DIR))
 
 from tools import ask_question as rag_ask_tool, search_documents as search_docs_tool
 
-mcp = MCPServer("Research RAG")
+mcp = MCPServer("Knowledge Base Intelligence")
 
 
 @mcp.tool()

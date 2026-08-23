@@ -12,19 +12,33 @@ from ingestion.pdf_parser import extract_text_from_pdf
 from vectorstore.chroma_store import ChromaStore
 
 
-def ingest_pdf(pdf_path, store=None):
+def ingest_pdf(pdf_path, store=None, on_progress=None):
     path = Path(pdf_path)
     if not path.exists():
         raise FileNotFoundError(path)
+    if path.stat().st_size == 0:
+        raise ValueError(f"{path.name} is empty — try re-uploading the file.")
 
     store = store or ChromaStore()
+
+    if on_progress:
+        on_progress(0.15, f"Reading {path.name}...")
     pages = extract_text_from_pdf(path)
     if not pages:
-        print(f"No text extracted from {path.name}")
-        return 0
+        raise ValueError(f"No text extracted from {path.name} (scanned PDF or empty file).")
 
+    if on_progress:
+        on_progress(0.45, f"Chunking {len(pages)} page(s)...")
     chunks = chunk_pages(pages, source_file=path.name)
+    if not chunks:
+        raise ValueError(f"No chunks created from {path.name}.")
+
+    if on_progress:
+        on_progress(0.7, f"Embedding {len(chunks)} chunk(s)...")
     count = store.add_chunks(chunks)
+
+    if on_progress:
+        on_progress(1.0, f"Done — {count} chunk(s) from {path.name}")
     print(f"Ingested {count} chunks from {path.name} (total in store: {store.count()})")
     return count
 
