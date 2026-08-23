@@ -167,7 +167,8 @@ def sidebar():
     elif st.sidebar.button("Clear all chunks", type="secondary"):
         store = get_store()
         if store is not None:
-            store.clear()
+            name = store.collection.name
+            store.client.delete_collection(name)
             st.session_state.store = ChromaStore()
             st.sidebar.success("Cleared all chunks from the store.")
             st.rerun()
