@@ -12,7 +12,7 @@ accelerate>=1.1.0
 sentence-transformers
 
 # Phase 5 - RAG app (PDF ingest, Chroma, Groq, FastAPI, Streamlit)
-chromadb
+chromadb==1.5.9
 pypdf
 fastapi
 uvicorn
@@ -29,3 +29,4 @@ langgraph
 langchain-groq
 langchain-core
 duckduckgo-search
+ddgs

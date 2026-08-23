@@ -38,51 +38,27 @@ phases at once without checking in.
 
 ```
 PLAC PROJ/
-  phase1_deep_learning_basics/
-    neural_net.py          # PyTorch nn.Module: Linear + ReLU + Linear
-    train_digits.py        # standard PyTorch training loop on digits dataset
-    README.md              # what each concept means + results
-  phase2_transformer_from_scratch/
-    transformer.py         # attention + multi-head + pos encoding + block + model
-    train_toy_task.py      # train tiny transformer to reverse digit sequences
-    README.md
-  phase3_document_classifier/
-    classify.py            # HF BERT + classification head, fine-tune on small dataset
-    README.md
-  phase4_embeddings_search/
-    embed_documents.py     # sentence-transformers embeddings
-    semantic_search.py     # cosine similarity search demo
-    README.md
-  phase5_rag_app/          # the actual "product" - v1 deliverable
-    ingestion/
-      pdf_parser.py         # PDF -> raw text (pypdf)
-      chunker.py            # text -> overlapping chunks + metadata
-    vectorstore/
-      chroma_store.py       # wraps Chroma: add / query
-    retrieval/
-      retriever.py          # top-K retrieval
-    generation/
-      answer_generator.py   # builds prompt from chunks, calls Groq, extracts citations
-    api/
-      main.py                # FastAPI: /upload, /ask endpoints
-    ui/
-      app.py                 # Streamlit UI: upload PDFs, ask questions, show answer + sources
-    mcp_server.py            # MCP server: exposes search_documents/ask_question as tools
-    tools.py                 # shared tool implementations (MCP + Phase 8 agent)
-    README.md
-  phase8_agent/              # LangGraph agent with tools
-    agent.py                 # ReAct agent: search_documents, search_web, calculate, summarize
-    README.md
-  phase9_evaluation/         # RAG evaluation suite
-    golden_qa.json           # labeled Q&A set (6 questions, 3 sample PDFs)
-    metrics.py               # Recall@K, Precision@K, MRR, NDCG, faithfulness, token F1
-    evaluate.py              # run retrieval (+ optional generation) metrics
-    README.md
-  data/sample_papers/       # a few sample PDFs for testing
+  app/                     # main RAG application (product)
+    ingestion/             # PDF -> text -> chunks
+    vectorstore/           # Chroma wrapper
+    retrieval/             # top-K retrieval
+    generation/            # Groq LLM + citations
+    api/                   # FastAPI: /upload, /ask
+    ui/                    # Streamlit UI
+    tools.py               # shared tools (MCP + agent)
+    mcp_server.py
+    ingest_pdf.py
+  agent/                   # LangGraph ReAct agent
+  evaluation/              # golden Q&A + metrics
+  experiments/             # learning exercises (formerly phased tutorials)
+    neural_net_basics/
+    transformer_from_scratch/
+    document_classifier/
+    embeddings_search/
+  data/sample_papers/
   requirements.txt
-  .env.example                # GROQ_API_KEY=...
-  README.md                   # top-level project overview + how to run each phase
-  PROJECT_PLAN.md             # this file
+  README.md
+  PROJECT_PLAN.md
 ```
 
 ## Build order / milestones
@@ -123,7 +99,7 @@ PLAC PROJ/
 - Expose via a small FastAPI backend (`/upload`, `/ask`) and a simple Streamlit UI.
 - Deliverable: upload a few research PDFs, ask a question, get an answer with
   traceable citations. This is the resume-worthy "working project" milestone.
-- Built: `phase5_rag_app/` with ingestion, Chroma store, retriever, Groq
+- Built: `app/` with ingestion, Chroma store, retriever, Groq
   `answer_generator.py`, FastAPI (`api/main.py`), Streamlit (`ui/app.py`), CLI
   ingest script, and 3 sample PDFs under `data/sample_papers/`.
 
@@ -135,10 +111,10 @@ PLAC PROJ/
   - `search_documents(query, k)` -> top-K chunks with source file/page metadata.
   - `ask_question(query)` -> full RAG answer with citations.
 - No resources, no prompt templates - keep it minimal.
-- Deliverable: run with `mcp dev phase5_rag_app/mcp_server.py` and connect from
+- Deliverable: run with `mcp dev app/mcp_server.py` and connect from
   Claude Desktop or Cursor's MCP settings to ask questions about the uploaded
   papers directly from a chat client. Skippable without blocking Phase 6+.
-- Built: `phase5_rag_app/mcp_server.py` with `MCPServer` + stdio transport;
+- Built: `app/mcp_server.py` with `MCPServer` + stdio transport;
   dependency `mcp[cli]` in `requirements.txt`.
 
 ## Roadmap after Milestone 4/4.5 (in scope for the 4-day interview timeline)
@@ -146,12 +122,12 @@ PLAC PROJ/
 - **Phase 8**: Agent with tools (`search_documents`, `search_web`, `calculate`,
   `summarize`) orchestrated with LangGraph. Reuses the same tool definitions
   from Phase 5.5's MCP server instead of redefining `search_documents`/
-  `ask_question` from scratch. ✅ DONE — `phase8_agent/agent.py` +
-  shared `phase5_rag_app/tools.py`; MCP server updated to import from tools.
+  `ask_question` from scratch. ✅ DONE — `agent/agent.py` +
+  shared `app/tools.py`; MCP server updated to import from tools.
 - **Phase 9**: Evaluation suite - Recall@K, Precision@K, MRR, NDCG for retrieval;
   faithfulness/answer relevance for generation. A simplified version (small
   golden Q&A set, vector-only, no hybrid/reranker comparison) is enough for the
-  interview timeline. ✅ DONE — `phase9_evaluation/` with 6-question golden set,
+  interview timeline. ✅ DONE — `evaluation/` with 6-question golden set,
   `metrics.py`, and `evaluate.py` (retrieval by default; `--with-generation`
   for Groq-based answer scoring).
 

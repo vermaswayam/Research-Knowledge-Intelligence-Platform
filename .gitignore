@@ -11,13 +11,13 @@ __pycache__/
 # Generated plots
 *.png
 
-# Phase 4 cached embeddings
-phase4_embeddings_search/document_embeddings.npz
+# Cached embeddings (experiments)
+experiments/embeddings_search/document_embeddings.npz
 
-# Phase 5 generated data
-phase5_rag_app/chroma_data/
-phase5_rag_app/uploads/
+# App generated data
+app/chroma_data/
+app/uploads/
 
 # Hugging Face Trainer checkpoints/logs
-phase3_output/
-phase*_output/
+experiments/document_classifier/output/
+experiments/*/output/
