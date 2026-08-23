@@ -1,5 +1,7 @@
 # AI Research & Knowledge Intelligence Platform
 
+CHECK OUT THE APP: https://research-knowledge-intelligence-platform-nyc9wgkadnuhzysclgs7y.streamlit.app/
+
 A document Q&A system (RAG) built from first principles — PyTorch basics, transformers, embeddings, then a full retrieval + LLM pipeline with agent and evaluation.
 
 See [PROJECT_PLAN.md](PROJECT_PLAN.md) for the full roadmap and learning milestones.
