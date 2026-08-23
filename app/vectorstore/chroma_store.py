@@ -71,3 +71,14 @@ class ChromaStore:
 
     def count(self):
         return self.collection.count()
+
+    def clear(self):
+        name = self.collection.name
+        self.client.delete_collection(name)
+        embed_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
+            model_name=MODEL_NAME
+        )
+        self.collection = self.client.get_or_create_collection(
+            name=name,
+            embedding_function=embed_fn,
+        )

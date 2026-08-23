@@ -164,6 +164,13 @@ def sidebar():
     st.sidebar.metric("Chunks in store", count)
     if count == 0:
         st.sidebar.info("No PDFs loaded yet. You can still ask questions — answers will use the LLM.")
+    elif st.sidebar.button("Clear all chunks", type="secondary"):
+        store = get_store()
+        if store is not None:
+            store.clear()
+            st.session_state.store = ChromaStore()
+            st.sidebar.success("Cleared all chunks from the store.")
+            st.rerun()
 
     st.sidebar.header("Answer mode")
     mode = st.sidebar.radio(
