@@ -9,10 +9,11 @@ sys.path.insert(0, str(APP_DIR))
 
 from ingestion.chunker import chunk_pages
 from ingestion.pdf_parser import extract_text_from_pdf
+from retrieval.bm25_index import BM25Index
 from vectorstore.chroma_store import ChromaStore
 
 
-def ingest_pdf(pdf_path, store=None, on_progress=None):
+def ingest_pdf(pdf_path, store=None, bm25_index=None, on_progress=None):
     path = Path(pdf_path)
     if not path.exists():
         raise FileNotFoundError(path)
@@ -20,6 +21,7 @@ def ingest_pdf(pdf_path, store=None, on_progress=None):
         raise ValueError(f"{path.name} is empty — try re-uploading the file.")
 
     store = store or ChromaStore()
+    bm25_index = bm25_index if bm25_index is not None else BM25Index()
 
     if on_progress:
         on_progress(0.15, f"Reading {path.name}...")
@@ -36,6 +38,7 @@ def ingest_pdf(pdf_path, store=None, on_progress=None):
     if on_progress:
         on_progress(0.7, f"Embedding {len(chunks)} chunk(s)...")
     count = store.add_chunks(chunks)
+    bm25_index.add_chunks(chunks)
 
     if on_progress:
         on_progress(1.0, f"Done — {count} chunk(s) from {path.name}")

@@ -39,4 +39,13 @@ for epoch in range(1, 151):
             acc = (preds == y_test).float().mean()
         print(f"Epoch {epoch} | Loss: {loss.item():.4f} | Accuracy: {acc:.1%}")
 
-print("\nDone!")
+# save trained model so predict.py can use it
+torch.save(model.state_dict(), "model.pt")
+print("\nDone! Model saved to model.pt")
+print("Test it: python predict.py")
+
+
+# A .pt file can hold different types of information depending on how it was saved:Model Weights:
+#  The learned numbers (parameters) that give the AI its intelligence.
+#  Model Architecture: The blueprint or structure of the neural network.
+#  Optimizer States: Extra data used if you want to pause and resume training later

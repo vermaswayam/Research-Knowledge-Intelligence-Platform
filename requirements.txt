@@ -8,8 +8,14 @@ transformers
 datasets
 accelerate>=1.1.0
 
+# Phase 10 - LoRA / PEFT fine-tuning
+peft
+
 # Phase 4 - Sentence embeddings + semantic search
 sentence-transformers
+
+# Phase 6 - Hybrid search (BM25 + vector)
+rank_bm25
 
 # Phase 5 - RAG app (PDF ingest, Chroma, Groq, FastAPI, Streamlit)
 chromadb==1.5.9
@@ -23,6 +29,9 @@ python-multipart
 
 # Phase 5.5 - MCP server (expose RAG as tools for Cursor / Claude Desktop)
 mcp[cli]
+
+# Phase 6 - Hybrid search (BM25 + vector via RRF)
+rank-bm25
 
 # Phase 8 - LangGraph agent with tools
 langgraph

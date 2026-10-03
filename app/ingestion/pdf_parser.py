@@ -1,4 +1,5 @@
 # PDF -> list of {page, text} dicts (one entry per page).
+#Extract text per page from PDF file
 
 from pathlib import Path
 
@@ -16,3 +17,7 @@ def extract_text_from_pdf(pdf_path):
             pages.append({"page": page_num, "text": text})
 
     return pages
+
+#     Chunking → manageable context
+# Overlap → preserve boundary context
+# Metadata → traceability/citations

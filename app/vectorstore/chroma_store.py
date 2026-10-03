@@ -69,6 +69,23 @@ class ChromaStore:
 
         return hits
 
+    def get_all_chunks(self):
+        if self.collection.count() == 0:
+            return []
+
+        results = self.collection.get(include=["documents", "metadatas"])
+        chunks = []
+        for i in range(len(results["ids"])):
+            chunks.append(
+                {
+                    "id": results["ids"][i],
+                    "text": results["documents"][i],
+                    "source": results["metadatas"][i]["source"],
+                    "page": results["metadatas"][i]["page"],
+                }
+            )
+        return chunks
+
     def count(self):
         return self.collection.count()
 

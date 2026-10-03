@@ -18,9 +18,13 @@ sys.path.insert(0, str(AGENT_DIR))
 from agent import extract_agent_trace, run_agent
 from generation.answer_generator import ask_question, generate_answer
 from ingest_pdf import ingest_pdf
+from learning_demos import render_learning_demos
 from retrieval.retriever import retrieve
-from tools import search_web, search_web_with_fallback
+from tools import get_bm25, search_web, search_web_with_fallback
 from vectorstore.chroma_store import ChromaStore
+
+PAGE_ASK = "Ask Questions"
+PAGE_LEARN = "How it works"
 
 load_dotenv(PROJECT_ROOT / ".env")
 
@@ -108,19 +112,21 @@ st.set_page_config(page_title="Knowledge Base Intelligence Dashboard", page_icon
 if "pending_uploads" not in st.session_state:
     st.session_state.pending_uploads = {}
 
-st.title("Knowledge Base Intelligence Dashboard")
-
-st.info(
-    "**How to use this app**\n\n"
-    "1. **Upload your PDFs** in the sidebar and click **Ingest uploaded PDFs** to build "
-    "your own knowledge base.\n"
-    "2. **Choose an answer mode** in the sidebar:\n"
-    "   - **Documents only** — answers from your uploaded PDFs (with citations)\n"
-    "   - **Agent only** — AI agent can search PDFs, web, do math, and summarize\n"
-    "   - **Both** — RAG from your PDFs, then real web search for company/public info\n"
-    "3. **Type your question** below and click **Ask**.\n\n"
-    "No PDFs yet? You can still ask questions — the app will answer using the LLM."
-)
+def render_ask_intro():
+    st.title("Knowledge Base Intelligence Dashboard")
+    st.info(
+        "**How to use this app**\n\n"
+        "1. **Upload your PDFs** in the sidebar and click **Ingest uploaded PDFs** to build "
+        "your own knowledge base.\n"
+        "2. **Choose an answer mode** in the sidebar:\n"
+        "   - **Documents only** — answers from your uploaded PDFs (with citations)\n"
+        "   - **Agent only** — AI agent can search PDFs, web, do math, and summarize\n"
+        "   - **Both** — RAG from your PDFs, then real web search for company/public info\n"
+        "3. **Type your question** below and click **Ask**.\n\n"
+        "No PDFs yet? You can still ask questions — the app will answer using the LLM.\n\n"
+        "Want to see how the ML stack connects to retrieval and generation? "
+        "Open **How it works** in the sidebar."
+    )
 
 
 def get_store():
@@ -145,8 +151,26 @@ def chunk_count():
 
 
 def sidebar():
+    st.sidebar.header("Navigation")
+    page = st.sidebar.radio(
+        "App section",
+        [PAGE_ASK, PAGE_LEARN],
+        index=0,
+    )
+    st.sidebar.caption(f"Current page: **{page}**")
+
+    mode = MODE_DOC
+    if page != PAGE_ASK:
+        st.sidebar.info(
+            "ML background demos — PyTorch, transformers, embeddings, and LoRA. "
+            "Switch to **Ask Questions** for the live RAG app."
+        )
+        return page, mode
+
     st.sidebar.header("Upload documents")
-    uploaded = st.sidebar.file_uploader("Choose PDF files", type=["pdf"], accept_multiple_files=True)
+    uploaded = st.sidebar.file_uploader(
+        "Choose PDF files", type=["pdf"], accept_multiple_files=True
+    )
 
     if uploaded:
         st.session_state.pending_uploads = {
@@ -221,14 +245,14 @@ def sidebar():
             f"**{MODE_BOTH}** — RAG from PDFs, then agent web search, then combined answer."
         ),
     )
-    return mode
+    return page, mode
 
 
 def fetch_document_result(question, top_k):
     store = get_store()
     chunks = []
     if store is not None:
-        chunks = retrieve(question, store, top_k=top_k)
+        chunks = retrieve(question, store, top_k=top_k, bm25_index=get_bm25())
     return ask_question(question, chunks), chunks
 
 
@@ -332,7 +356,13 @@ def show_both_answer(question, top_k):
 
 
 def main():
-    mode = sidebar()
+    page, mode = sidebar()
+
+    if page == PAGE_LEARN:
+        render_learning_demos()
+        return
+
+    render_ask_intro()
 
     question = st.text_input("Your question", placeholder="What is retrieval-augmented generation?")
     uses_documents = mode in (MODE_DOC, MODE_BOTH)

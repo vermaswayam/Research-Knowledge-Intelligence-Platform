@@ -1,6 +1,6 @@
-# Phase 2: Transformer from Scratch (PyTorch)
+# Transformer from Scratch (PyTorch)
 
-Two files. You build the same ideas that power GPT and BERT — **without** calling Hugging Face yet.
+I built the same core ideas that power GPT and BERT — self-attention, multi-head attention, positional encoding — in plain PyTorch before using Hugging Face.
 
 ## Files
 
@@ -21,7 +21,7 @@ python experiments/transformer_from_scratch/train_toy_task.py
 3. Tiny transformer (~18k params) learns this via self-attention
 4. After ~200 epochs, loss drops and accuracy hits ~100%
 
-## Key ideas (interview gold)
+## Core concepts
 
 ### Q / K / V (Query, Key, Value)
 
@@ -44,7 +44,7 @@ Run several attentions in parallel ("heads"), each on a slice of the embedding. 
 
 ### Positional encoding
 
-Self-attention alone has **no idea of order** (`[1,2,3]` looks the same as `[3,2,1]`). We add sin/cos waves based on position so the model knows "this is token #0 vs token #3".
+Self-attention alone has **no idea of order** (`[1,2,3]` looks the same as `[3,2,1]`). Sin/cos waves based on position tell the model "this is token #0 vs token #3".
 
 ### Residual + LayerNorm
 
@@ -53,27 +53,27 @@ Every block does:
 x = LayerNorm(x + Attention(x))
 x = LayerNorm(x + FeedForward(x))
 ```
-Residuals help gradients flow; LayerNorm stabilizes training. Same pattern as in real transformers.
+Residuals help gradients flow; LayerNorm stabilizes training. Same pattern as in production transformers.
 
-### Encoder vs decoder (know this for interviews)
+### Encoder vs decoder
 
 | | Encoder (BERT-style) | Decoder (GPT-style) |
 |---|---|---|
 | Attention | full (every token sees all) | causal (only past tokens) |
 | Typical use | understanding / classification | next-token generation |
 
-This phase uses **encoder-style** (full attention) — fine for reverse, because the model may look at the whole input.
+This experiment uses **encoder-style** (full attention) — fine for reverse, because the model may look at the whole input.
 
-### Causal masking (for later / GPT)
+### Causal masking (for language generation)
 
-In language models, position `i` must not see positions `> i`. You mask future scores to `-inf` before softmax. We don't need it for reverse; you'll meet it when generating text.
+In language models, position `i` must not see positions `> i`. You mask future scores to `-inf` before softmax. Not needed for reverse; used when generating text token by token.
 
-## How this connects to RAG / Phase 5
+## Connection to the RAG app
 
-- Embeddings in Phase 4/5 come from transformers (same attention idea).
-- The LLM that answers your questions (Groq Llama) **is** a big decoder transformer.
-- Understanding Q/K/V here makes "how does retrieval + generation work?" much clearer later.
+- Embeddings in Chroma come from a transformer encoder (same attention idea).
+- The Groq LLM that writes answers is a large decoder transformer.
+- Understanding Q/K/V here makes the full retrieve → generate pipeline much clearer.
 
-## What's next
+## Related
 
-Phase 3: stop building from scratch — fine-tune a real pretrained BERT (Hugging Face) as a document classifier.
+Next: `experiments/document_classifier/` — fine-tune a real pretrained BERT with Hugging Face.

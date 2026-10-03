@@ -28,11 +28,11 @@ phases at once without checking in.
   function so the provider can be swapped later (e.g. Google Gemini free tier, or a
   local Ollama model) without touching the rest of the pipeline.
 - **Language/stack**: Python, PyTorch, Hugging Face `transformers`,
-  `sentence-transformers`, Chroma, BM25 (later), FastAPI, Streamlit.
+  `sentence-transformers`, Chroma, BM25, FastAPI, Streamlit.
 - Build order is **staged**: from-scratch fundamentals first (Phases 1-2), then real
-  transformer models (Phase 3-4), then the actual RAG product (Phase 5). Phases 6-10
-  (hybrid search, reranker, agent, evaluation, fine-tuning) are deferred until
-  Phase 5 works end-to-end - see "Deferred roadmap" below. Don't build those early.
+  transformer models (Phase 3-4), then the actual RAG product (Phase 5), then
+  retrieval upgrades (Phases 6-7), agent + evaluation (Phases 8-9), LoRA fine-tuning
+  (Phase 10). Deployment extras stay deferred — see below.
 
 ## Project structure
 
@@ -41,7 +41,11 @@ PLAC PROJ/
   app/                     # main RAG application (product)
     ingestion/             # PDF -> text -> chunks
     vectorstore/           # Chroma wrapper
-    retrieval/             # top-K retrieval
+    retrieval/             # top-K retrieval (vector, hybrid, reranker)
+      bm25_index.py        # BM25 keyword index
+      hybrid.py            # RRF fusion of vector + BM25
+      reranker.py          # cross-encoder reranker
+      retriever.py         # retrieve() — default mode hybrid_rerank
     generation/            # Groq LLM + citations
     api/                   # FastAPI: /upload, /ask
     ui/                    # Streamlit UI
@@ -119,25 +123,30 @@ PLAC PROJ/
 
 ## Roadmap after Milestone 4/4.5 (in scope for the 4-day interview timeline)
 
+- **Phase 6**: Hybrid search - BM25 (sparse) + vector (dense) combined via
+  Reciprocal Rank Fusion. ✅ DONE — `app/retrieval/bm25_index.py`,
+  `app/retrieval/hybrid.py`; `retrieve(..., mode="hybrid")`. Documented in
+  `app/README.md` (Retrieval section).
+- **Phase 7**: Cross-encoder reranker on top of hybrid retrieval results.
+  ✅ DONE — `app/retrieval/reranker.py`; default mode `hybrid_rerank`.
+  Documented in `app/README.md` (Retrieval section). Standalone walkthrough
+  folders removed — logic lives only under `app/retrieval/`.
 - **Phase 8**: Agent with tools (`search_documents`, `search_web`, `calculate`,
   `summarize`) orchestrated with LangGraph. Reuses the same tool definitions
   from Phase 5.5's MCP server instead of redefining `search_documents`/
   `ask_question` from scratch. ✅ DONE — `agent/agent.py` +
   shared `app/tools.py`; MCP server updated to import from tools.
 - **Phase 9**: Evaluation suite - Recall@K, Precision@K, MRR, NDCG for retrieval;
-  faithfulness/answer relevance for generation. A simplified version (small
-  golden Q&A set, vector-only, no hybrid/reranker comparison) is enough for the
-  interview timeline. ✅ DONE — `evaluation/` with 6-question golden set,
-  `metrics.py`, and `evaluate.py` (retrieval by default; `--with-generation`
-  for Groq-based answer scoring).
+  faithfulness/answer relevance for generation. ✅ DONE — `evaluation/` with
+  6-question golden set, `metrics.py`, and `evaluate.py` (`--compare-modes` for
+  vector vs hybrid vs hybrid+rerank; `--with-generation` for Groq answer scoring).
 
-## Deferred roadmap (out of scope for the interview timeline)
+## Deferred roadmap (extras — out of scope for now)
 
-- **Phase 6**: Hybrid search - BM25 (sparse) + vector (dense) combined via
-  Reciprocal Rank Fusion.
-- **Phase 7**: Cross-encoder reranker on top of hybrid retrieval results.
 - **Phase 10**: Fine-tune a small transformer with LoRA/PEFT, compare base vs
-  fine-tuned.
+  fine-tuned. ✅ DONE — `experiments/lora_finetuning/lora_classify.py`
+  (DistilBERT + LoRA on the Phase 3 classifier task; prints trainable param
+  fraction and base vs LoRA test accuracy).
 - **Later still**: MLflow experiment tracking, Docker, AWS deployment,
   Prometheus/Grafana monitoring.
 
@@ -149,16 +158,17 @@ PLAC PROJ/
 - Phase 5: `chromadb`, `pypdf`, `fastapi`, `uvicorn`, `streamlit`, `groq`,
   `python-dotenv`
 - Phase 5.5: `mcp` (official Python MCP SDK)
+- Phase 6: `rank_bm25`
+- Phase 7: `sentence-transformers` (CrossEncoder — same package as Phase 4)
 - Phase 8: `langgraph`, `langchain-groq`, `langchain-core`, `duckduckgo-search`
+- Phase 10: `peft`
 
 ## Timeline
 
-- Interview is in ~15 days from 2026-08-11. Target: finish Phases 3, 4, 5, and 5.5
-  (document classifier, embeddings search, RAG app, MCP server) plus Phase 8
-  (LangGraph agent) and Phase 9 (evaluation suite) within **4 days**, paced so
-  each phase is actually understood and explainable in an interview - not rushed
-  into unexplainable code. This means Phases 6-7 (hybrid search, reranker) and
-  Phase 10 (fine-tuning) stay deferred/out of scope for the interview timeline.
+- Interview is in ~15 days from 2026-08-11. Core timeline (Phases 3–5, 5.5, 8, 9)
+  targets **4 days** of paced learning. Phases 6–7 (hybrid search + reranker) are
+  now built on top of the working RAG app. Phase 10 (LoRA fine-tuning) is done;
+  deployment extras (Docker, MLflow, AWS) remain deferred.
 - Resume bullets should only claim what's actually built and runnable at the time
   (see "Who this is for" / working agreement below) - update the resume text as
   each phase lands, not before.

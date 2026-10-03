@@ -20,4 +20,6 @@ app/uploads/
 
 # Hugging Face Trainer checkpoints/logs
 experiments/document_classifier/output/
+experiments/document_classifier/demo_model/
 experiments/*/output/
+PROJECT_PLAN.md

@@ -1,11 +1,11 @@
-# Phase 4: Semantic Search with Embeddings
+# Semantic Search with Embeddings
 
-Two small files. You embed short research-style passages with a **pretrained** sentence-transformer model, then retrieve the best matches for a natural-language query using **cosine similarity** — the same core idea Phase 5's RAG retriever will use (before adding Chroma and an LLM).
+I embed short research-style passages with a pretrained sentence-transformer model, then retrieve the best matches for a natural-language query using **cosine similarity** — the same core idea the RAG app's retriever uses.
 
 ## Files
 
 - `embed_documents.py` — load `all-MiniLM-L6-v2`, embed 8 sample documents, save vectors to `document_embeddings.npz`
-- `semantic_search.py` — load cached embeddings (or create them), run demo queries, print top-2 matches
+- `semantic_search.py` — load cached embeddings (or create them), run sample queries, print top matches
 
 ## Run
 
@@ -25,35 +25,35 @@ The first run downloads the model (~90 MB). `semantic_search.py` can also create
 3. Cosine similarity scores every document; higher score = closer meaning.
 4. Top matches are returned even when the query uses different words than the stored text (e.g. "Ground LLM answers using retrieved chunks" matches the RAG passage).
 
-## Key ideas (interview gold)
+## Core concepts
 
 ### Embeddings = meaning as numbers
 
-Phase 3 classified text with a label head. Here the model outputs a **dense vector** where similar meanings sit near each other. That is the representation retrieval systems search over.
+The classifier experiment predicted a label. Here the model outputs a **dense vector** where similar meanings sit near each other. Retrieval systems search over these vectors.
 
 ### Why `all-MiniLM-L6-v2`
 
-Small, fast, good enough for demos and for Phase 5 chunk retrieval. It is a fine-tuned MiniLM encoder trained with contrastive learning so cosine similarity reflects semantic closeness.
+Small, fast, and effective for chunk retrieval. It is a fine-tuned MiniLM encoder trained with contrastive learning so cosine similarity reflects semantic closeness.
 
 ### Cosine similarity
 
-Measures the angle between two vectors: `dot(a, b) / (||a|| * ||b||)`. We set `normalize_embeddings=True` so vectors have length 1 and cosine similarity becomes a simple dot product.
+Measures the angle between two vectors: `dot(a, b) / (||a|| * ||b||)`. With `normalize_embeddings=True`, vectors have length 1 and cosine similarity becomes a simple dot product.
 
 ### Semantic vs keyword search
 
-Keyword search needs overlapping words. Semantic search matches paraphrases — critical for RAG when users ask questions in plain language but papers use technical wording.
+Keyword search needs overlapping words. Semantic search matches paraphrases — important for RAG when users ask questions in plain language but papers use technical wording.
 
-## How this connects to Phase 5
+## Connection to the RAG app
 
-| Phase 4 (here) | Phase 5 (RAG app) |
-|----------------|-------------------|
+| This experiment | RAG app |
+|-----------------|---------|
 | 8 hand-written snippets | Thousands of PDF chunks |
 | NumPy array in memory | Chroma vector database |
 | Print top matches | Feed top-K chunks into Groq LLM prompt |
-| Same embedding model | Same embedding model |
+| Same embedding model | Same embedding model (`all-MiniLM-L6-v2`) |
 
-Phase 4 is retrieval without generation. Phase 5 adds PDF ingestion, persistent storage, and answer synthesis with citations.
+This is retrieval without generation. The RAG app adds PDF ingestion, persistent storage, hybrid search, reranking, and answer synthesis with citations.
 
-## What's next
+## Related
 
-Phase 5: full RAG app — parse PDFs, chunk text, store in Chroma, retrieve, call Groq, return answers with source citations.
+See `app/` for the full RAG pipeline.

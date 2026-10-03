@@ -11,10 +11,12 @@ if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 from generation.answer_generator import ask_question as rag_ask, generate_answer
+from retrieval.bm25_index import BM25Index
 from retrieval.retriever import retrieve
 from vectorstore.chroma_store import ChromaStore
 
 _store = None
+_bm25 = None
 
 
 def get_store():
@@ -24,9 +26,22 @@ def get_store():
     return _store
 
 
+def get_bm25():
+    global _bm25
+    if _bm25 is None:
+        _bm25 = BM25Index()
+    store = get_store()
+    if _bm25.count() != store.count():
+        if store.count() > 0:
+            _bm25.build(store.get_all_chunks())
+        else:
+            _bm25.clear()
+    return _bm25
+
+
 def search_documents(query: str, k: int = 3) -> str:
     """Return top-K text chunks from ingested research papers matching the query."""
-    chunks = retrieve(query.strip(), get_store(), top_k=k)
+    chunks = retrieve(query.strip(), get_store(), top_k=k, bm25_index=get_bm25())
     if not chunks:
         return json.dumps(
             {
@@ -44,7 +59,7 @@ def ask_question(query: str) -> str:
     if not question:
         return json.dumps({"error": "Question cannot be empty."})
 
-    chunks = retrieve(question, get_store(), top_k=3)
+    chunks = retrieve(question, get_store(), top_k=3, bm25_index=get_bm25())
     result = rag_ask(question, chunks)
     return json.dumps(result, indent=2)
 
